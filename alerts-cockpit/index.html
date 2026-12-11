@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- The public preview has no real-data endpoint. Set an HTTPS origin for production. -->
+<meta name="cockpit-api" content="">
+<title>客户预警驾驶舱</title>
+<style>
+  :root{font:14px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#1b2440;background:#f5f6fb;--purple:#5238b7;--muted:#616b86;--line:#e4e6f0;--red:#c52f4b;--green:#14745a}
+  *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #927bee;outline-offset:2px}
+  [hidden]{display:none!important}.frame{max-width:1220px;margin:auto;padding:0 40px}.top{background:#fff;border-bottom:1px solid var(--line)}.top .frame{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand,.identity{display:flex;align-items:center;gap:12px}.brand{font-weight:750}.logo{width:34px;height:34px;background:#eeeaff;color:var(--purple);border-radius:11px;display:grid;place-items:center}.logo svg{width:20px;height:20px}.identity{flex-wrap:wrap;justify-content:end;color:var(--muted)}
+  .flag,.tag{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:650;white-space:nowrap}.flag{color:#5437a3;background:#f0eaff}
+  .hero{margin:30px 0 18px;padding:30px 32px;border-radius:20px;background:linear-gradient(112deg,#302362,#5745a7 70%,#6d59bb);color:#fff;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;pointer-events:none;width:290px;height:290px;right:-65px;top:-146px;border:1px solid #ffffff50;border-radius:50%;box-shadow:0 0 0 38px #ffffff12,0 0 0 78px #ffffff0b}
+  .hero p{position:relative;z-index:1;margin:7px 0 0;color:#eeebff}.hero .overline{font-size:12px;letter-spacing:.16em;font-weight:650;margin:0}h1{font-size:31px;letter-spacing:-.03em;position:relative;z-index:1;margin:6px 0 2px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;color:var(--muted)}.stat[aria-pressed=true]{border-color:#a592ed;box-shadow:0 0 0 1px #a592ed}.stat b{display:block;color:#222a48;font:750 27px/1.2 system-ui;margin-top:5px}.stat[data-view="open"] b{color:var(--red)}.stat[data-view="done"] b{color:var(--green)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px}
+  .surface{border:1px solid var(--line);background:#fff;border-radius:16px;box-shadow:0 4px 16px #2b204207;margin-bottom:32px}.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.bar h2{margin:0;font-size:17px}.filters{display:flex;flex-wrap:wrap;gap:8px}input,select{border:1px solid #dfe1ee;border-radius:8px;background:#fff;padding:8px 10px;color:#262d45;min-width:0}input[type=search]{max-width:180px}
+  table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;color:var(--muted);background:#f9f9fd;font-weight:650}th,td{padding:12px 14px;vertical-align:middle;border-bottom:1px solid #eff0f6}th:first-child,td:first-child{padding-left:20px}tbody tr:last-child td{border-bottom:0}td:nth-child(3),td:nth-child(4),td:nth-child(5){white-space:nowrap}.status{white-space:nowrap;font-weight:650;color:var(--red)}.status.done{color:var(--green)}.tag{display:inline-block;color:#51418b;background:#f0edfc}.tag.risk{color:#ad2c45;background:#ffedf1}.tag.archive{color:#815e18;background:#fff3d9;margin-top:4px}.headline{display:block;font-weight:700;color:#202841;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:12px;display:block;margin-top:3px;overflow-wrap:anywhere}.ops{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .button{border:1px solid #dcd5f5;border-radius:8px;background:#fff;color:var(--purple);padding:7px 10px;font-weight:700;white-space:nowrap}.button:hover{background:#f2effc}.primary{background:var(--purple);border-color:var(--purple);color:white}.primary:hover{background:#4326a0}.notice{color:#514173;background:#f0ebff;border-radius:10px;padding:10px 14px;margin:12px 0}.notice.error{color:#9e2940;background:#ffedf1}.empty{padding:34px 20px;text-align:center;color:var(--muted)}.login{max-width:450px;padding:22px;margin-top:18px}.login h2{margin:0 0 5px}.login p{color:var(--muted)}.login label{display:block;margin-bottom:5px}.login input{width:100%;margin-bottom:10px}
+  dialog{border:1px solid var(--line);border-radius:16px;max-width:min(550px,calc(100% - 24px));width:100%;padding:22px;color:inherit;box-shadow:0 16px 75px #24184945}dialog::backdrop{background:#1b153c70}dialog h2{margin:0 0 8px;overflow-wrap:anywhere}dialog p{overflow-wrap:anywhere}dialog blockquote{margin:10px 0 17px;border-left:3px solid #b7a5ed;background:#f7f5ff;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}.dialog-actions{display:flex;justify-content:end;gap:8px;margin-top:16px}dialog input{width:100%}
+  @media(max-width:900px){.frame{padding:0 18px}.hero{padding:24px}.bar{align-items:flex-start}}@media(max-width:720px){.frame{padding:0 12px}.hero{margin-top:16px}.stat-grid{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px}.hero h1{font-size:25px}table,tbody,tr,td{display:block}thead{display:none}tbody tr{border-bottom:1px solid var(--line);padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}tbody tr:last-child{border-bottom:0}td,td:first-child{border:0;padding:0}td:nth-child(2),td:last-child{grid-column:span 2}td:nth-child(3),td:nth-child(4),td:nth-child(5){white-space:normal}.bar{padding:14px}.filters{width:100%}.filters select{max-width:48%}.filters input{max-width:none;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>客户运营 · 预警中心</div><div class="identity"><span class="flag" id="environment">演示数据</span><span id="who"></span><button class="button" id="logout" type="button" hidden>退出</button></div></div></header>
+<main class="frame">
+  <section class="hero"><p class="overline">客户运营 · 风险跟进</p><h1>客户预警驾驶舱</h1><p>先处理红点，完成后留下处理人和时间。</p></section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <form id="login" class="surface login" hidden><h2>登录驾驶舱</h2><p>使用管理员发给你的专属访问码，不需要 GitHub 账号。</p><label for="key">专属访问码</label><input id="key" type="password" autocomplete="current-password" required><button class="button primary">登录</button></form>
+  <div id="cockpit" hidden>
+    <section class="stat-grid" aria-label="预警概况">
+      <button class="stat" data-view="open" aria-pressed="true"><span class="dot"></span>全部待处理<b id="open-count">—</b></button>
+      <button class="stat" data-view="mine" aria-pressed="false">我的待处理<b id="mine-count">—</b></button>
+      <button class="stat" data-view="unassigned" aria-pressed="false">待分派<b id="unassigned-count">—</b></button>
+      <button class="stat" data-view="done" aria-pressed="false">已完成<b id="done-count">—</b></button>
+    </section>
+    <section class="surface">
+      <div class="bar"><h2 id="list-title">待处理预警</h2><div class="filters"><input type="search" id="search" placeholder="搜索客户或群名" aria-label="搜索客户或群名"><select id="owner" aria-label="负责人"><option value="">全部负责人</option></select><select id="type" aria-label="预警类型"><option value="">全部类型</option><option>客户风险</option><option>代理商授权</option></select><button class="button" type="button" id="refresh" hidden>刷新</button></div></div>
+      <table id="queue"><thead><tr><th scope="col">状态</th><th scope="col">客户 / 问题</th><th scope="col">预警类型</th><th scope="col">负责人</th><th scope="col">发现时间</th><th scope="col">操作</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="empty" id="empty" hidden>没有符合条件的预警。</div>
+    </section>
+  </div>
+</main>
+<dialog id="detail"><form id="complete"><h2 id="case-title"></h2><p class="sub" id="case-meta"></p><p id="case-summary"></p><blockquote id="case-source"></blockquote><p id="case-audit"></p><label id="note-label" for="note">处理结果（选填）</label><input id="note" maxlength="280" placeholder="例如：已在群内确认并完成授权"><div class="dialog-actions"><button type="button" class="button" id="cancel">返回</button><button type="submit" class="button primary" id="confirm">确认完成</button></div><p id="write-error" role="alert" hidden></p></form></dialog>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const settings = document.querySelector('meta[name=cockpit-api]').content.trim();
+  const local = ['127.0.0.1','localhost'].includes(location.hostname) && location.protocol === 'http:';
+  const base = settings === 'same-origin' ? location.origin : (settings || (local && new URLSearchParams(location.search).has('live') ? location.origin : ''));
+  if (base && !local && !/^https:\/\/[^/?#]+$/.test(base)) throw Error('驾驶舱 API 必须是 HTTPS');
+  const demo = !base, storeKey = 'alert-cockpit:' + base;
+  const sampleUser = '演示运营 A';
+  let token = '', current = null, view = 'open', selected = '', cases = [], revision = 0, busy = false;
+  const labels = {open:'待处理预警',mine:'我的待处理',unassigned:'待分派预警',done:'已完成预警'};
+  const date = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const time = value => { const d = new Date(value); return Number.isNaN(+d) ? '—' : date.format(d); };
+  const fixture = [
+    {id:'sample1',title:'示例客户 · 服饰运营群',type:'代理商授权',owners:[sampleUser],occurred:'2026-12-11T08:42:00+08:00',summary:'群里还差代理商授权，请在群内完成授权。',quote:'群里还差代理商授权。'},
+    {id:'sample2',title:'示例客户 · 食品服务群',type:'客户风险',owners:['演示运营 B'],occurred:'2026-12-11T08:35:00+08:00',summary:'客户希望转人工核对投放费用。',quote:'能帮我找人工确认一下这笔费用吗？'},
+    {id:'sample3',title:'示例客户 · 家居对接群',type:'代理商授权',owners:[],occurred:'2026-12-10T17:20:00+08:00',summary:'需核对群内代理商授权状态。',quote:'还差代理商授权。',historical:true},
+    {id:'sample4',title:'示例客户 · 美护服务群',type:'客户风险',owners:[sampleUser],occurred:'2026-12-10T16:20:00+08:00',summary:'客户咨询退款，已人工跟进。',quote:'你好，我想申请退款。',completion:{by:sampleUser,at:'2026-12-10T16:41:00+08:00',note:'已沟通退款处理进度。'}}
+  ];
+  function notice(msg, error=false){ $('notice').textContent=msg; $('notice').classList.toggle('error',error); $('notice').hidden=!msg; }
+  function showLogin(){ current=null; cases=[]; $('rows').replaceChildren(); $('cockpit').hidden=true; $('login').hidden=false; $('who').textContent=''; $('logout').hidden=true; if($('detail').open)$('detail').close(); }
+  async function api(path, body) {
+    const r=await fetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',cache:'no-store',credentials:'omit',
+      headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},
+      ...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});
+    if(r.status===401 && path!=='login'){token='';sessionStorage.removeItem(storeKey);showLogin();}
+    if(!r.ok){const data=await r.json().catch(()=>({})); throw Error(data.error||'暂时无法访问驾驶舱，请稍后重试。');}
+    return r.json();
+  }
+  function el(tag, text, cls){const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n;}
+  function setView(next){view=next;render();}
+  function render(){
+    const mine=c=>c.owners.includes(current.name);
+    const open=cases.filter(c=>!c.completion);
+    $('open-count').textContent=open.length; $('mine-count').textContent=open.filter(mine).length;
+    $('unassigned-count').textContent=open.filter(c=>!c.owners.length).length; $('done-count').textContent=cases.length-open.length;
+    for(const button of document.querySelectorAll('.stat'))button.setAttribute('aria-pressed',String(button.dataset.view===view));
+    $('list-title').textContent=labels[view];
+    const owner=$('owner'), old=owner.value;
+    owner.replaceChildren(new Option('全部负责人',''),...Array.from(new Set(cases.flatMap(c=>c.owners))).sort().map(n=>new Option(n,n)),new Option('待分派','__none'));
+    if(Array.from(owner.options).some(o=>o.value===old))owner.value=old;
+    const term=$('search').value.trim().toLocaleLowerCase(), type=$('type').value;
+    const shown=cases.filter(c=>(view==='done'?Boolean(c.completion):!c.completion) &&
+      (view!=='mine'||mine(c)) && (view!=='unassigned'||!c.owners.length) && (!type||c.type===type) &&
+      (!owner.value||(owner.value==='__none'?!c.owners.length:c.owners.includes(owner.value))) &&
+      (!term||`${c.title} ${c.summary}`.toLocaleLowerCase().includes(term)));
+    shown.sort((a,b)=>(view==='done'?b.completion.at.localeCompare(a.completion.at):b.occurred.localeCompare(a.occurred)));
+    const rows=shown.map(c=>{
+      const tr=el('tr'), st=el('td',undefined,'status'+(c.completion?' done':''));
+      if(!c.completion)st.append(el('span',undefined,'dot')); st.append(c.completion?'已完成':'待处理');
+      const title=el('td'), kind=el('td'), actions=el('td'), buttons=el('div',undefined,'ops');
+      title.append(el('span',c.title,'headline'),el('span',c.summary,'sub'));
+      kind.append(el('span',c.type,'tag'+(c.type==='客户风险'?' risk':'')));
+      if(c.historical){kind.append(document.createElement('br'),el('span','历史待核销','tag archive'));}
+      const detail=el('button','详情','button'); detail.type='button'; detail.onclick=()=>openDetail(c,false); buttons.append(detail);
+      if(!c.completion&&(current.admin||mine(c))){const done=el('button','标记完成','button primary');done.type='button';done.onclick=()=>openDetail(c,true);buttons.append(done);}
+      if(c.completion)buttons.append(el('span',c.completion.by+' · '+time(c.completion.at),'sub'));
+      actions.append(buttons);
+      tr.append(st,title,kind,el('td',c.owners.join('、')||'待分派'),el('td',time(c.occurred)),actions);return tr;
+    });
+    $('rows').replaceChildren(...rows);$('queue').hidden=!rows.length;$('empty').hidden=!!rows.length;
+  }
+  function openDetail(c,mark){
+    selected=c.id;$('case-title').textContent=c.title;$('case-meta').textContent=`${c.type} · ${time(c.occurred)} · ${c.owners.join('、')||'待分派'}`;
+    $('case-summary').textContent=c.summary;$('case-source').textContent=c.quote||'无原文片段';$('note').value='';$('write-error').hidden=true;
+    $('case-audit').textContent=c.completion?`由 ${c.completion.by} 于 ${time(c.completion.at)} 完成。${c.completion.note?'处理结果：'+c.completion.note:''}`:'';
+    for(const id of ['note-label','note','confirm'])$(id).hidden=!mark;
+    $('detail').showModal(); if(mark)$('note').focus();
+  }
+  function showBoard(){
+    $('login').hidden=true;$('cockpit').hidden=false;$('logout').hidden=demo;
+    $('who').textContent=current.name;$('refresh').hidden=demo;render();
+  }
+  async function load(){
+    const started=++revision, data=await api('cases');
+    if(started!==revision)return;
+    current=data.me;cases=data.cases;showBoard();
+  }
+  $('login').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;notice('');
+    try { token=(await api('login',{key:$('key').value.trim()})).token;$('key').value='';sessionStorage.setItem(storeKey,token);await load(); }
+    catch(err){notice(err.message,true);}finally{button.disabled=false;}
+  });
+  $('logout').onclick=async()=>{try{await api('logout',{});}catch{}finally{revision++;token='';sessionStorage.removeItem(storeKey);showLogin();notice('');}};
+  async function refresh(){if(!token||!current||busy)return;try{await load();notice('');}catch(err){notice(err.message,true);}}
+  $('refresh').onclick=refresh;
+  $('cancel').onclick=()=>{if(!busy)$('detail').close();};
+  $('detail').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  $('complete').addEventListener('submit',async e=>{
+    e.preventDefault(); if(busy||$('confirm').hidden)return;
+    busy=true;revision++;$('confirm').disabled=true;$('cancel').disabled=true;$('write-error').hidden=true;
+    try{
+      const c=cases.find(x=>x.id===selected), note=$('note').value.trim();
+      const updated=demo?{...c,completion:{by:current.name,at:new Date().toISOString(),note}}:(await api(`cases/${encodeURIComponent(selected)}/complete`,{note})).case;
+      cases=cases.map(x=>x.id===updated.id?updated:x);$('detail').close();render();
+      notice(demo?'演示：红点已消除，可在「已完成」查看记录。刷新会还原演示数据。':'已记录完成，其他同学刷新后也能看到。');
+    }catch(err){$('write-error').textContent=err.message;$('write-error').hidden=false;if(!$('detail').open)notice(err.message,true);}
+    finally{busy=false;$('confirm').disabled=false;$('cancel').disabled=false;}
+  });
+  for(const button of document.querySelectorAll('.stat'))button.onclick=()=>setView(button.dataset.view);
+  for(const id of ['owner','type','search'])$(id).addEventListener(id==='search'?'input':'change',render);
+  if(demo){current={name:sampleUser,admin:true};cases=fixture;showBoard();notice('演示环境 · 下方均为虚构示例；点击完成可体验流程，不会写入正式预警。');}
+  else { $('environment').textContent='内部工作区';token=sessionStorage.getItem(storeKey)||'';if(token)load().catch(err=>{showLogin();notice(err.message,true);});else showLogin();setInterval(()=>{if(!document.hidden)refresh();},45000); }
+})();
+</script>
+</body>
+</html>
